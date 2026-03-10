@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>King PompomStar</title>
+<style>
+body{
+margin:0;
+background:black;
+overflow:hidden;
+color:white;
+font-family:sans-serif;
+text-align:center;
+}
+
+canvas{
+background:#000;
+display:block;
+margin:auto;
+border:2px solid white;
+}
+
+#score{
+position:absolute;
+top:10px;
+left:10px;
+font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="score">Score: 0</div>
+
+<canvas id="game" width="400" height="600"></canvas>
+
+<script>
+
+let canvas = document.getElementById("game");
+let ctx = canvas.getContext("2d");
+
+let player = {
+x:180,
+y:520,
+w:40,
+h:40
+};
+
+let bullets = [];
+let enemies = [];
+let score = 0;
+
+document.addEventListener("touchmove", movePlayer);
+document.addEventListener("mousemove", movePlayer);
+
+document.addEventListener("touchstart", shoot);
+document.addEventListener("click", shoot);
+
+function movePlayer(e){
+
+let x;
+
+if(e.touches){
+x = e.touches[0].clientX;
+}else{
+x = e.clientX;
+}
+
+player.x = x - canvas.offsetLeft - player.w/2;
+}
+
+function shoot(){
+
+bullets.push({
+x:player.x + player.w/2 - 3,
+y:player.y
+});
+
+}
+
+function spawnEnemy(){
+
+enemies.push({
+x:Math.random()*360,
+y:-40,
+w:40,
+h:40
+});
+
+}
+
+setInterval(spawnEnemy,1000);
+
+function update(){
+
+ctx.clearRect(0,0,400,600);
+
+ctx.fillStyle="cyan";
+ctx.fillRect(player.x,player.y,player.w,player.h);
+
+for(let i=0;i<bullets.length;i++){
+
+let b = bullets[i];
+b.y -= 8;
+
+ctx.fillStyle="yellow";
+ctx.fillRect(b.x,b.y,6,15);
+
+}
+
+for(let i=0;i<enemies.length;i++){
+
+let e = enemies[i];
+e.y += 3;
+
+ctx.fillStyle="red";
+ctx.fillRect(e.x,e.y,e.w,e.h);
+
+for(let j=0;j<bullets.length;j++){
+
+let b = bullets[j];
+
+if(b.x < e.x+e.w &&
+b.x+6 > e.x &&
+b.y < e.y+e.h &&
+b.y+15 > e.y){
+
+enemies.splice(i,1);
+bullets.splice(j,1);
+score += 10;
+
+document.getElementById("score").innerHTML="Score: "+score;
+
+}
+
+}
+
+}
+
+requestAnimationFrame(update);
+
+}
+
+update();
+
+</script>
+
+</body>
+</html>
